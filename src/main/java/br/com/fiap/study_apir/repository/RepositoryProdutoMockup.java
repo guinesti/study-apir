@@ -1,5 +1,6 @@
 package br.com.fiap.study_apir.repository;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -12,11 +13,8 @@ public class RepositoryProdutoMockup {
 
     // criando construtor 
     public RepositoryProdutoMockup() {
-        Produto produto = new Produto();
-        produto.setId(1L); // número 1 com L para interpretar como Long e não como Integer
-        produto.setNome("maça");
-
-        produtos.add(produto);
+        produtos.add(new Produto(1L, "maça", BigDecimal.valueOf(10.50)));
+        produtos.add(new Produto(3L, "uva", BigDecimal.valueOf(15.25)));
     }
 
     
