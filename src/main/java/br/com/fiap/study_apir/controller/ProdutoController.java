@@ -1,8 +1,8 @@
 package br.com.fiap.study_apir.controller;
 
 import java.util.List;
-import java.util.Optional;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -10,11 +10,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.com.fiap.study_apir.model.Produto;
 import br.com.fiap.study_apir.repository.RepositoryProdutoMockup;
+
 
 // anotação para informar que é controller
 @RestController
@@ -23,14 +25,15 @@ public class ProdutoController {
 
     // vamos instanciar a classe repository para acessar os métodos
     // queremos que a controller use a classe - e dentro dessa variável nós poderemos chamar os métodos
-    private RepositoryProdutoMockup mockup = new RepositoryProdutoMockup();
+    @Autowired
+    private RepositoryProdutoMockup mockup;
     // criar método que responda as aplicações - CRUD
     
     // método POST
     // colocamos o responseEntity
     @PostMapping
-    public ResponseEntity<String> create(){
-        return  ResponseEntity.status(HttpStatus.CREATED).body("Produto Criado"); //body é o texto que vamos retornar 
+    public ResponseEntity<Produto> create(@RequestBody Produto produto){
+        return  ResponseEntity.status(HttpStatus.CREATED).body(mockup.create(produto)); //body é o texto que vamos retornar 
     }
 
     // método é GET
@@ -51,16 +54,23 @@ public class ProdutoController {
     }
 
     // método PUT
-    @PutMapping
-    public ResponseEntity<String> update(){
-        return ResponseEntity.status(HttpStatus.OK).body("Produto Atualizado");
+    @PutMapping("/{id}")
+    public ResponseEntity<String> update(@PathVariable Long id, @RequestBody Produto produto){
+        if(mockup.update(id, produto)) {
+            return ResponseEntity.ok("Produto atualizado");
+        } else {
+            return ResponseEntity.notFound().build();
+        }
+        
     }
     
 
     // método DELETE
-    @DeleteMapping
-    public ResponseEntity<String> delete(Long id){
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(Long id){
         mockup.deleteById(id);
-        return ResponseEntity.status(HttpStatus.NO_CONTENT).body("Produo Excluído");
+        return ResponseEntity.noContent().build();
     }
+
+
 }
